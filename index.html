@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova AI Framework — Unified Intelligence Layer</title>
+  <meta name="description" content="Nova unifies OpenClaw, Hermes, OpenDesign, OpenClaude, and NemoClaw into a single command-and-control layer for multi-agent AI orchestration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    :root {
+      --bg: #0A0A1A;
+      --bg2: #0E0E24;
+      --bg3: #14143A;
+      --accent: #00D4FF;
+      --accent2: #00FFC8;
+      --text: #E8E8F0;
+      --text2: #8888AA;
+      --radius: 12px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    ::selection { background: rgba(0,212,255,0.3); }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(10,10,26,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,212,255,0.1);
+      padding: 0 24px;
+    }
+    nav .inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    nav .logo {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 700; font-size: 1.25rem;
+      text-decoration: none; color: var(--text);
+    }
+    nav .logo svg { width: 32px; height: 32px; }
+    nav .links { display: flex; gap: 32px; align-items: center; }
+    nav .links a {
+      color: var(--text2); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; transition: color 0.2s;
+    }
+    nav .links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--bg) !important; padding: 8px 20px; border-radius: 8px;
+      font-weight: 600 !important;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .hero-content { max-width: 800px; position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2);
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 0.8rem; color: var(--accent); margin-bottom: 24px;
+      font-weight: 500;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900; line-height: 1.1; margin-bottom: 24px;
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--text2);
+      max-width: 600px; margin: 0 auto 40px;
+    }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 8px; font-weight: 600;
+      font-size: 1rem; text-decoration: none; transition: all 0.2s;
+      cursor: pointer; border: none; font-family: var(--font);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--bg); box-shadow: 0 0 30px rgba(0,212,255,0.2);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,212,255,0.3); }
+    .btn-secondary {
+      background: transparent; color: var(--accent);
+      border: 1px solid rgba(0,212,255,0.3);
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+
+    /* Sections */
+    section { padding: 100px 24px; }
+    section .inner { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 3px; color: var(--accent); margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; margin-bottom: 16px;
+    }
+    .section-desc { color: var(--text2); max-width: 600px; margin-bottom: 48px; font-size: 1.05rem; }
+
+    /* Architecture Diagram */
+    .arch-diagram {
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      padding: 48px; background: var(--bg2); border-radius: var(--radius);
+      border: 1px solid rgba(0,212,255,0.08);
+      position: relative;
+    }
+    .arch-layer {
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    }
+    .arch-node {
+      background: var(--bg3); border: 1px solid rgba(0,212,255,0.12);
+      padding: 20px 32px; border-radius: 10px; text-align: center;
+      min-width: 140px; transition: all 0.2s;
+    }
+    .arch-node:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .arch-node .name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .arch-node .role { font-size: 0.75rem; color: var(--text2); }
+    .arch-node.highlight {
+      background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,255,200,0.1));
+      border-color: var(--accent);
+    }
+    .arch-node.highlight .name {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .arch-connector { color: var(--accent); font-size: 1.5rem; opacity: 0.5; }
+    .arch-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--text2); font-weight: 600;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--bg2); border: 1px solid rgba(0,212,255,0.06);
+      border-radius: var(--radius); padding: 32px; transition: all 0.2s;
+    }
+    .feature-card:hover { border-color: rgba(0,212,255,0.2); transform: translateY(-4px); }
+    .feature-card .icon {
+      font-size: 1.8rem; margin-bottom: 16px; display: block;
+    }
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .feature-card p { color: var(--text2); font-size: 0.9rem; line-height: 1.6; }
+
+    /* CLI Demo */
+    .cli-demo {
+      background: var(--bg2); border: 1px solid rgba(0,212,255,0.08);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .cli-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; background: var(--bg3);
+      border-bottom: 1px solid rgba(0,212,255,0.06);
+    }
+    .cli-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .cli-dot:nth-child(1) { background: #FF5F56; }
+    .cli-dot:nth-child(2) { background: #FFBD2E; }
+    .cli-dot:nth-child(3) { background: #27C93F; }
+    .cli-title { margin-left: 8px; font-size: 0.8rem; color: var(--text2); font-family: var(--mono); }
+    .cli-body {
+      padding: 24px; font-family: var(--mono); font-size: 0.85rem;
+      line-height: 1.8; overflow-x: auto;
+    }
+    .cli-line { white-space: pre; }
+    .cli-prompt { color: var(--accent2); }
+    .cli-cmd { color: var(--text); }
+    .cli-out { color: var(--text2); }
+    .cli-ok { color: #27C93F; }
+    .cli-warn { color: #FFBD2E; }
+    .cursor-blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Component Cards */
+    .comp-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .comp-card {
+      background: var(--bg2); border: 1px solid rgba(0,212,255,0.06);
+      border-radius: var(--radius); padding: 28px; text-align: center;
+      transition: all 0.2s;
+    }
+    .comp-card:hover { border-color: rgba(0,212,255,0.2); transform: translateY(-2px); }
+    .comp-card .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+    .comp-card h4 { font-size: 1rem; margin-bottom: 4px; }
+    .comp-card .old-name { font-size: 0.75rem; color: var(--text2); margin-bottom: 8px; }
+    .comp-card p { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 48px 24px;
+      border-top: 1px solid rgba(0,212,255,0.06);
+    }
+    footer p { color: var(--text2); font-size: 0.85rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav .links a:not(.nav-cta) { display: none; }
+      .arch-diagram { padding: 24px; }
+      .arch-node { min-width: 100px; padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="inner">
+      <a href="#" class="logo">
+        <svg viewBox="0 0 400 400" fill="none"><defs><linearGradient id="l1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#00FFC8"/></linearGradient></defs><circle cx="200" cy="200" r="195" fill="#0A0A1A" stroke="url(#l1)" stroke-width="2"/><polygon points="200,60 320,130 320,270 200,340 80,270 80,130" fill="none" stroke="url(#l1)" stroke-width="2"/><polygon points="200,100 220,150 275,155 235,190 245,245 200,215 155,245 165,190 125,155 180,150" fill="url(#l1)"/><text x="200" y="380" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#00D4FF" letter-spacing="8">NOVA</text></svg>
+        Nova
+      </a>
+      <div class="links">
+        <a href="#architecture">Architecture</a>
+        <a href="#features">Features</a>
+        <a href="#components">Components</a>
+        <a href="#cli">CLI</a>
+        <a href="https://github.com/nova-ai-framework/nova" class="nav-cta">GitHub →</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">✦ v0.1.0 — Open Source</div>
+      <h1>
+        <span class="gradient-text">Unified Intelligence</span><br>
+        for Multi-Agent Systems
+      </h1>
+      <p>Nova merges five battle-tested frameworks into a single orchestration layer. Route tasks, spawn agents, generate designs, and secure execution — all from one command line.</p>
+      <div class="hero-actions">
+        <a href="#cli" class="btn btn-primary">▶ See it in action</a>
+        <a href="https://github.com/nova-ai-framework/nova" class="btn btn-secondary">GitHub →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="inner">
+      <div class="section-label">Architecture</div>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-desc">Nova sits at the center, routing tasks to the right engine for the job.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-label">Nova Orchestrator</div>
+        <div class="arch-layer">
+          <div class="arch-node highlight"><div class="name">Nova Core</div><div class="role">Orchestration &amp; Routing</div></div>
+        </div>
+        <div class="arch-connector">▼</div>
+        <div class="arch-layer">
+          <div class="arch-node"><div class="name">Nova Agents</div><div class="role">Autonomous Agents</div></div>
+          <div class="arch-node"><div class="name">Nova Design</div><div class="role">UI / Brand / Prototypes</div></div>
+          <div class="arch-node"><div class="name">Nova Claude</div><div class="role">Secondary Agent</div></div>
+          <div class="arch-node"><div class="name">Nova Secure</div><div class="role">Sandbox &amp; Policy</div></div>
+        </div>
+        <div class="arch-connector">▼</div>
+        <div class="arch-label">Underlying Frameworks</div>
+        <div class="arch-layer">
+          <div class="arch-node" style="min-width:100px;"><div class="name" style="font-size:0.85rem;">OpenClaw</div><div class="role">Gateway</div></div>
+          <div class="arch-node" style="min-width:100px;"><div class="name" style="font-size:0.85rem;">Hermes</div><div class="role">Agents</div></div>
+          <div class="arch-node" style="min-width:100px;"><div class="name" style="font-size:0.85rem;">OpenDesign</div><div class="role">Design</div></div>
+          <div class="arch-node" style="min-width:100px;"><div class="name" style="font-size:0.85rem;">OpenClaude</div><div class="role">Claude</div></div>
+          <div class="arch-node" style="min-width:100px;"><div class="name" style="font-size:0.85rem;">NemoClaw</div><div class="role">Security</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="inner">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-desc">One stack. Five engines. Infinite possibilities.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="icon">🎯</span>
+          <h3>Smart Routing</h3>
+          <p>Tasks are automatically routed to the right engine — design goes to Nova Design, automation to Nova Agents, security to Nova Secure.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🤖</span>
+          <h3>Autonomous Agents</h3>
+          <p>Deploy long-running agents that monitor, scrape, research, and act independently with anti-detection web automation.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🎨</span>
+          <h3>Design Generation</h3>
+          <p>Generate complete brand systems, UI kits, slide decks, and interactive prototypes from natural language prompts.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🛡️</span>
+          <h3>Sandbox Security</h3>
+          <p>Run agents in container-isolated sandboxes with filesystem policies, network controls, and safe inference routing.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">⚡</span>
+          <h3>Multi-Provider</h3>
+          <p>NVIDIA, OpenRouter, and local inference with automatic fallback. No vendor lock-in.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">📦</span>
+          <h3>One CLI</h3>
+          <p>Install with a single command. Manage all five frameworks from a unified terminal interface.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="components" style="background: var(--bg2);">
+    <div class="inner">
+      <div class="section-label">Components</div>
+      <h2 class="section-title">Five Engines, One Purpose</h2>
+      <p class="section-desc">Each component is a specialized powerhouse, unified under Nova.</p>
+      <div class="comp-grid">
+        <div class="comp-card">
+          <div class="emoji">🧠</div>
+          <h4>Nova Core</h4>
+          <div class="old-name">← OpenClaw</div>
+          <p>Message gateway, tool routing, skill system, and the orchestrator that coordinates everything.</p>
+        </div>
+        <div class="comp-card">
+          <div class="emoji">🤖</div>
+          <h4>Nova Agents</h4>
+          <div class="old-name">← Hermes</div>
+          <p>Autonomous coding agents, web automation with anti-detection, 27+ specialized skills.</p>
+        </div>
+        <div class="comp-card">
+          <div class="emoji">🎨</div>
+          <h4>Nova Design</h4>
+          <div class="old-name">← OpenDesign</div>
+          <p>Design systems, UI kits, prototypes, decks — all generated as HTML from natural language.</p>
+        </div>
+        <div class="comp-card">
+          <div class="emoji">🔮</div>
+          <h4>Nova Claude</h4>
+          <div class="old-name">← OpenClaude</div>
+          <p>Secondary agent framework for high-volume parallel tasks and fallback execution.</p>
+        </div>
+        <div class="comp-card">
+          <div class="emoji">🛡️</div>
+          <h4>Nova Secure</h4>
+          <div class="old-name">← NemoClaw</div>
+          <p>NVIDIA-backed sandbox with container isolation, policy enforcement, and safe inference.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cli">
+    <div class="inner">
+      <div class="section-label">Terminal</div>
+      <h2 class="section-title">One CLI to Rule Them All</h2>
+      <p class="section-desc">Check status, route tasks, manage frameworks — all from the command line.</p>
+
+      <div class="cli-demo">
+        <div class="cli-header">
+          <div class="cli-dot"></div><div class="cli-dot"></div><div class="cli-dot"></div>
+          <div class="cli-title">nova — terminal</div>
+        </div>
+        <div class="cli-body">
+          <div class="cli-line"><span class="cli-prompt">$</span> <span class="cli-cmd">nova status</span></div>
+          <div class="cli-line"><span class="cli-out">╔═══════════════════════════════════════════╗</span></div>
+          <div class="cli-line"><span class="cli-out">║        Nova AI Framework — Status         ║</span></div>
+          <div class="cli-line"><span class="cli-out">╠═══════════════════════════════════════════╣</span></div>
+          <div class="cli-line"><span class="cli-ok">║ ✅ Nova Core    │ OpenClaw    │ 2026.2.26 ║</span></div>
+          <div class="cli-line"><span class="cli-ok">║ ✅ Nova Agents  │ Hermes      │ 0.11.0    ║</span></div>
+          <div class="cli-line"><span class="cli-ok">║ ✅ Nova Design  │ OpenDesign  │ 0.1.0     ║</span></div>
+          <div class="cli-line"><span class="cli-ok">║ ✅ Nova Claude  │ OpenClaude  │ 0.9.2     ║</span></div>
+          <div class="cli-line"><span class="cli-ok">║ ✅ Nova Secure  │ NemoClaw    │ 0.0.31    ║</span></div>
+          <div class="cli-line"><span class="cli-out">╚═══════════════════════════════════════════╝</span></div>
+          <div class="cli-line"> </div>
+          <div class="cli-line"><span class="cli-prompt">$</span> <span class="cli-cmd">nova route design "Create a landing page"</span></div>
+          <div class="cli-line"><span class="cli-out">→ Routing to Nova Design (OpenDesign)…</span></div>
+          <div class="cli-line"><span class="cli-ok">✅ Task dispatched. Use `nova status` to track.</span></div>
+          <div class="cli-line"> </div>
+          <div class="cli-line"><span class="cli-prompt">$</span> <span class="cli-cmd">nova list</span></div>
+          <div class="cli-line"><span class="cli-out">Available frameworks:</span></div>
+          <div class="cli-line"><span class="cli-out">  core    — OpenClaw    v2026.2.26</span></div>
+          <div class="cli-line"><span class="cli-out">  agents  — Hermes      v0.11.0</span></div>
+          <div class="cli-line"><span class="cli-out">  design  — OpenDesign  v0.1.0</span></div>
+          <div class="cli-line"><span class="cli-out">  claude  — OpenClaude  v0.9.2</span></div>
+          <div class="cli-line"><span class="cli-out">  secure  — NemoClaw    v0.0.31</span></div>
+          <div class="cli-line"> </div>
+          <div class="cli-line"><span class="cli-prompt">$</span> <span class="cli-cmd">_</span><span class="cursor-blink">█</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" style="text-align:center;">
+    <div class="inner">
+      <h2 class="section-title">Build With Nova</h2>
+      <p class="section-desc" style="margin:0 auto 40px;">
+        Clone the repo, run the install script, and start orchestrating.
+      </p>
+      <div class="hero-actions" style="justify-content:center;">
+        <a href="https://github.com/nova-ai-framework/nova" class="btn btn-primary">📦 GitHub →</a>
+        <a href="docs/quickstart.md" class="btn btn-secondary">📖 Quick Start</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built with the <a href="#">Nova AI Framework</a> · Apache 2.0 License</p>
+  </footer>
+</body>
+</html>

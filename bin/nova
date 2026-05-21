@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Nova AI Framework CLI
+# One command to rule all five frameworks.
+#
+# Usage:
+#   nova status              — check all framework statuses
+#   nova list                — list frameworks and versions
+#   nova route <fw> <task>   — route a task to a framework
+#   nova help                — this help text
+
+set -euo pipefail
+
+NOVA_HOME="${NOVA_HOME:-$HOME/.nova}"
+VERSION="0.1.0"
+
+# Colors
+BOLD='\033[1m'
+DIM='\033[2m'
+CYAN='\033[36m'
+GREEN='\033[32m'
+YELLOW='\033[33m'
+RED='\033[31m'
+BLUE='\033[34m'
+PURPLE='\033[35m'
+NC='\033[0m'
+
+# Framework paths
+declare -A FRAMEWORKS
+FRAMEWORKS=(
+  ["core"]="OpenClaw|$(openclaw --version 2>/dev/null || echo 'not found')|${CYAN}|openclaw"
+  ["agents"]="Hermes|$(hermes --version 2>/dev/null | head -1 || echo 'not found')|${PURPLE}|hermes"
+  ["design"]="OpenDesign|0.1.0|${BLUE}|/home/nova/Documents/opendesign"
+  ["claude"]="OpenClaude|$(openclaude --version 2>/dev/null || echo 'not found')|${YELLOW}|openclaude"
+  ["secure"]="NemoClaw|$(nemoclaw --version 2>/dev/null || echo 'not found')|${RED}|nemoclaw"
+)
+
+banner() {
+  echo -e "${CYAN}"
+  echo '    ╔══════════════════════════════╗'
+  echo '    ║     Nova AI Framework v'${VERSION}'   ║'
+  echo '    ║  Unified Intelligence Layer  ║'
+  echo '    ╚══════════════════════════════╝'
+  echo -e "${NC}"
+}
+
+cmd_status() {
+  banner
+  echo -e " ${BOLD}Framework Status${NC}"
+  echo -e " ${DIM}─${NC}${DIM}─────────────────────────────────────────${NC}"
+  for key in core agents design claude secure; do
+    IFS='|' read -r name ver color bin <<< "${FRAMEWORKS[$key]}"
+    if [ "$ver" = "not found" ]; then
+      echo -e " ${RED}✗${NC} ${BOLD}$key${NC}   ${DIM}← $name${NC}   ${RED}not available${NC}"
+    else
+      echo -e " ${GREEN}✓${NC} ${BOLD}$key${NC}   ${DIM}← $name${NC}   v${ver}"
+    fi
+  done
+  echo
+  echo -e " ${DIM}Run \`nova route <framework> <task>\` to dispatch work.${NC}"
+}
+
+cmd_list() {
+  echo -e "${BOLD}Available Frameworks${NC}"
+  echo
+  for key in core agents design claude secure; do
+    IFS='|' read -r name ver color bin <<< "${FRAMEWORKS[$key]}"
+    echo -e "  ${BOLD}$key${NC}    ${DIM}←${NC} $name ${DIM}v${ver}${NC}   ${DIM}($bin)${NC}"
+  done
+  echo
+  echo -e " ${DIM}Usage: nova route <framework> \"<task description>\"${NC}"
+}
+
+cmd_route() {
+  local framework="$1"
+  shift
+  local task="$*"
+
+  case "$framework" in
+    core)
+      echo -e "${CYAN}→ Routing to Nova Core (handling inline)...${NC}"
+      echo "Task: $task"
+      echo -e "${GREEN}✓${NC} Nova Core is handling this directly."
+      ;;
+    agents)
+      echo -e "${PURPLE}→ Routing to Nova Agents (Hermes)...${NC}"
+      hermes chat -z "$task" -m nvidia/deepseek-ai/deepseek-v4-flash
+      ;;
+    design)
+      echo -e "${BLUE}→ Routing to Nova Design (OpenDesign)...${NC}"
+      cd /home/nova/Documents/opendesign && hermes chat -z "Run opendesign: $task" -m nvidia/deepseek-ai/deepseek-v4-flash
+      ;;
+    claude)
+      echo -e "${YELLOW}→ Routing to Nova Claude (OpenClaude)...${NC}"
+      openclaude -p "$task" --model claude-sonnet-4-6
+      ;;
+    secure)
+      echo -e "${RED}→ Routing to Nova Secure (NemoClaw)...${NC}"
+      echo "Available sandboxes:"
+      nemoclaw list 2>/dev/null || echo "No sandboxes found. Run 'nemoclaw onboard' first."
+      ;;
+    *)
+      echo -e "${RED}Unknown framework: $framework${NC}"
+      echo "Valid: core, agents, design, claude, secure"
+      exit 1
+      ;;
+  esac
+}
+
+cmd_help() {
+  banner
+  echo -e "${BOLD}Usage:${NC} nova <command> [options]"
+  echo
+  echo -e " ${BOLD}Commands:${NC}"
+  echo -e "   ${GREEN}status${NC}          Check status of all 5 frameworks"
+  echo -e "   ${GREEN}list${NC}            List frameworks and their versions"
+  echo -e "   ${GREEN}route${NC} <fw> <t>   Route a task to a specific framework"
+  echo -e "   ${GREEN}help${NC}            Show this help message"
+  echo
+  echo -e " ${BOLD}Frameworks:${NC}"
+  echo -e "   ${CYAN}core${NC}     Nova Core      ${DIM}(OpenClaw)${NC}     — Orchestration"
+  echo -e "   ${PURPLE}agents${NC}   Nova Agents    ${DIM}(Hermes)${NC}       — Autonomous agents"
+  echo -e "   ${BLUE}design${NC}   Nova Design    ${DIM}(OpenDesign)${NC}    — Design generation"
+  echo -e "   ${YELLOW}claude${NC}   Nova Claude    ${DIM}(OpenClaude)${NC}    — Secondary agent"
+  echo -e "   ${RED}secure${NC}   Nova Secure    ${DIM}(NemoClaw)${NC}      — Sandbox security"
+  echo
+  echo -e " ${DIM}Examples:${NC}"
+  echo -e "   nova status"
+  echo -e "   nova route agents \"Scrape competitor pricing\""
+  echo -e "   nova route design \"Create a landing page mockup\""
+}
+
+# Main
+case "${1:-help}" in
+  status)     cmd_status ;;
+  list)       cmd_list ;;
+  route)      shift; [ $# -lt 2 ] && { echo "Usage: nova route <framework> <task>"; exit 1; }; cmd_route "$@" ;;
+  help|--help|-h) cmd_help ;;
+  *)          echo -e "${RED}Unknown command: $1${NC}"; echo "Try: nova help"; exit 1 ;;
+esac
